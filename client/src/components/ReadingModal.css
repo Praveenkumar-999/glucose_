@@ -1,0 +1,104 @@
+.reading-modal-banner {
+  padding: 22px 26px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.reading-modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.reading-modal-sub {
+  font-size: 13px;
+  color: var(--text-body);
+  margin-top: 3px;
+}
+
+.reading-modal-body {
+  padding: 24px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.glucose-hero-input-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 2px solid rgba(82, 120, 245, 0.2);
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+
+.glucose-hero-input-wrap:focus-within {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(82, 120, 245, 0.14);
+}
+
+.glucose-hero-input-wrap.is-error {
+  border-color: var(--danger);
+  background: rgba(255, 250, 251, 0.78);
+}
+
+.glucose-hero-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.glucose-hero-input::placeholder {
+  color: #c2cce0;
+}
+
+.glucose-unit-badge {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary);
+  box-shadow: 0 4px 10px -6px rgba(32, 43, 69, 0.15);
+}
+
+.reading-range-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.reading-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.slot-hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
