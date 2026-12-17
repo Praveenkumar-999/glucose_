@@ -5,16 +5,38 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
-import { ensureSchema, getDbMode } from './db/index.js';
+import { ensureSchema, getDbMode, query } from './db/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
 import readingsRoutes from './routes/readings.js';
 import reportsRoutes from './routes/reports.js';
 import nutritionRoutes from './routes/nutrition.js';
-import { ensureFoodsSeeded } from './db/seed.js';
+import { ensureFoodsSeeded, seedDatabase } from './db/seed.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+let readyPromise = null;
+
+export async function ensureAppReady() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      await ensureSchema();
+      await ensureFoodsSeeded();
+      const nodeEnv = process.env.NODE_ENV || env.nodeEnv;
+      if (nodeEnv !== 'test') {
+        const usersCount = await query('SELECT COUNT(*)::int AS total FROM users');
+        if (Number(usersCount.rows[0]?.total || 0) === 0) {
+          await seedDatabase();
+        }
+      }
+    })().catch((err) => {
+      readyPromise = null;
+      throw err;
+    });
+  }
+  return readyPromise;
+}
 
 export function createApp() {
   const app = express();
@@ -31,6 +53,12 @@ export function createApp() {
     'http://127.0.0.1:5173',
     'http://localhost:4173',
   ]);
+  if (process.env.VERCEL_URL) {
+    allowedOrigins.add(`https://${process.env.VERCEL_URL}`);
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedOrigins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
 
   app.use(
     cors({
@@ -45,6 +73,15 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '1mb' }));
+
+  app.use('/api', async (req, res, next) => {
+    try {
+      await ensureAppReady();
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  });
 
   app.get('/api/health', (req, res) => {
     res.json({
@@ -79,8 +116,7 @@ export function createApp() {
 }
 
 export async function startServer() {
-  await ensureSchema();
-  await ensureFoodsSeeded();
+  await ensureAppReady();
   const app = createApp();
 
   return new Promise((resolve) => {
@@ -92,6 +128,9 @@ export async function startServer() {
     });
   });
 }
+
+const app = createApp();
+export default app;
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   startServer().catch((err) => {

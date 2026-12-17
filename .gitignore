@@ -9,6 +9,7 @@ client/.env
 client/.env.*
 .pglite-data/
 server/.pglite-data/
+.vercel/
 coverage/
 *.log
 .DS_Store

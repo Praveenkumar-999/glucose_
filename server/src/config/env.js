@@ -1,3 +1,4 @@
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -10,13 +11,15 @@ const projectRoot = path.resolve(__dirname, '../../..');
 dotenv.config({ path: path.join(projectRoot, '.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const defaultPgliteDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'sweety-pglite-data')
+  : path.resolve(__dirname, '../../.pglite-data');
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
   databaseUrl: (process.env.DATABASE_URL || '').trim(),
-  pgliteDataDir:
-    process.env.PGLITE_DATA_DIR ||
-    path.resolve(__dirname, '../../.pglite-data'),
+  pgliteDataDir: process.env.PGLITE_DATA_DIR || defaultPgliteDir,
   jwtSecret:
     process.env.JWT_SECRET ||
     'sweety_dev_fallback_jwt_secret_change_in_production',

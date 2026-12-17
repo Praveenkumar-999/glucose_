@@ -1,13 +1,10 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { PGlite } from '@electric-sql/pglite';
 import { env } from '../config/env.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const schemaPath = path.join(__dirname, 'schema.sql');
+const schemaPath = fileURLToPath(new URL('./schema.sql', import.meta.url));
 
 const { Pool } = pg;
 
@@ -28,6 +25,9 @@ async function initBackend() {
   if (shouldUsePostgres()) {
     poolInstance = new Pool({
       connectionString: dbUrl,
+      max: process.env.VERCEL ? 3 : 10,
+      idleTimeoutMillis: 20000,
+      connectionTimeoutMillis: 10000,
       ssl:
         nodeEnv === 'production' &&
         !dbUrl.includes('localhost') &&
